@@ -1,6 +1,6 @@
 """Checks the network with a tiny model on this computer. Run: python tests/test_network.py"""
 import json, os, shutil, signal, socket, subprocess, sys, tempfile, threading, time
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, ROOT)
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(os.path.dirname(HERE), 'src'); sys.path.insert(0, ROOT)
 import numpy as np, torch, common, wire
 torch.set_num_threads(1)
 PROCS = []

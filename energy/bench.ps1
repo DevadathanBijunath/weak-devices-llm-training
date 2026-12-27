@@ -1,5 +1,5 @@
 # Energy per training step and per teacher batch on a Windows laptop, from Intel RAPL counters (CPU package + memory only).
-# Usage (in the network folder): powershell -File energy\bench.ps1 <python.exe> <seconds per part> <threads> <teacher.pt>
+# Usage (in the repo folder): powershell -File energy\bench.ps1 <python.exe> <seconds per part> <threads> <teacher.pt>
 # Prints: idle power, then for each part: steps, seconds, joules, joules per step. Nothing else may be running.
 param($py, $secs = 120, $threads = 4, $teacher = 'models\teacher_s1338.pt')
 $c = '\Energy Meter(RAPL_Package0_PKG)\Energy', '\Energy Meter(RAPL_Package0_DRAM)\Energy'

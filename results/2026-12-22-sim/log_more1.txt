@@ -1,8 +1,0 @@
-10:24:45 strong + 4 weak, hybrid seed 4: 1.765 (955 s)
-10:39:02 strong + 4 weak, hybrid seed 5: 1.7591 (857 s)
-10:46:10 one, 2000 steps seed 4: 1.7776 (427 s)
-11:07:47 one, 2000 steps seed 5: 1.7646 (1297 s)
-
-setup                          final score, each seed            mean
-strong + 4 weak, hybrid        1.7650 1.7591                   1.7620
-one, 2000 steps                1.7776 1.7646                   1.7711

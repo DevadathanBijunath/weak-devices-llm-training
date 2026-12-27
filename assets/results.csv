@@ -1,0 +1,124 @@
+setup,seed,final score,steps of the strong device,seconds to simulate
+8 weak only,1,3.1586,2000,701
+8 weak only,2,3.111,2000,695
+8 weak only,3,3.0857,2000,775
+"one, 2000 steps",1,1.7691,2000,380
+"one, 2000 steps",2,1.7601,2000,385
+"one, 2000 steps",3,1.7707,2000,451
+"one, 2000 steps",4,1.7776,2000,427
+"one, 2000 steps",5,1.7646,2000,1297
+"one, 2000 steps",6,1.7703,2000,424
+"one, 2000 steps",9,1.7643,2000,1295
+"one, 2000 steps",10,1.7705,2000,526
+"one, 2000 steps, momentum 0.7",1,1.7865,2000,727
+"one, 2000 steps, momentum 0.7",2,1.7984,2000,722
+"one, 2000 steps, momentum 0.7",3,1.8046,2000,728
+"one, 2500 steps",1,1.7476,2500,407
+"one, 2500 steps",2,1.7278,2500,398
+"one, 2500 steps",3,1.7215,2500,453
+"one, 3000 steps",1,1.6993,3000,615
+"one, 3000 steps",2,1.7017,3000,607
+"one, 3000 steps",3,1.6971,3000,458
+"strong + 1 weak at 25/50, add",1,1.7622,2000,931
+"strong + 1 weak at 25/50, add",2,1.749,2000,938
+"strong + 1 weak at 25/50, add",3,1.7661,2000,926
+"strong + 1 weak at 25/50, average",1,1.7734,2000,545
+"strong + 1 weak at 25/50, average",2,1.7474,2000,543
+"strong + 1 weak at 25/50, average",3,1.7746,2000,542
+"strong + 1 weak at 37/50, add",1,1.7751,2000,814
+"strong + 1 weak at 37/50, add",2,1.7668,2000,806
+"strong + 1 weak at 37/50, add",3,1.7971,2000,812
+"strong + 1 weak at 37/50, average",1,1.7521,2000,971
+"strong + 1 weak at 37/50, average",2,1.743,2000,966
+"strong + 1 weak at 37/50, average",3,1.7491,2000,979
+"strong + 1 weak, add",1,1.7733,2000,628
+"strong + 1 weak, add",2,1.7622,2000,624
+"strong + 1 weak, add",3,1.767,2000,429
+"strong + 1 weak, average",1,1.7699,2000,313
+"strong + 1 weak, average",2,1.7612,2000,316
+"strong + 1 weak, average",3,1.7826,2000,314
+"strong + 1 weak, average, momentum 0.7",1,1.7678,2000,627
+"strong + 1 weak, average, momentum 0.7",2,1.76,2000,631
+"strong + 1 weak, average, momentum 0.7",3,1.7821,2000,634
+"strong + 2 weak, add",1,1.7608,2000,586
+"strong + 2 weak, add",2,1.7596,2000,594
+"strong + 2 weak, add",3,1.7621,2000,746
+"strong + 2 weak, add",4,1.766,2000,1801
+"strong + 2 weak, add",5,1.7674,2000,718
+"strong + 2 weak, add",6,1.7724,2000,379
+"strong + 2 weak, add",9,1.7623,2000,541
+"strong + 2 weak, add",10,1.7567,2000,717
+"strong + 2 weak, average",1,1.7773,2000,640
+"strong + 2 weak, average",2,1.7729,2000,645
+"strong + 2 weak, average",3,1.7835,2000,636
+"strong + 2 weak, average, momentum 0.7",1,1.7518,2000,668
+"strong + 2 weak, average, momentum 0.7",2,1.7475,2000,669
+"strong + 2 weak, average, momentum 0.7",3,1.7751,2000,670
+"strong + 4 weak, add",1,1.7901,2000,857
+"strong + 4 weak, add",2,1.7762,2000,857
+"strong + 4 weak, average",1,1.8022,2000,836
+"strong + 4 weak, average",2,1.7869,2000,830
+"strong + 4 weak, average",3,1.8019,2000,709
+"strong + 4 weak, average, momentum 0.7",1,1.7423,2000,1448
+"strong + 4 weak, average, momentum 0.7",2,1.7362,2000,1453
+"strong + 4 weak, average, momentum 0.7",3,1.7609,2000,1449
+"strong + 4 weak, average, momentum 0.7",4,1.7429,2000,1904
+"strong + 4 weak, average, momentum 0.7",5,1.7394,2000,1908
+"strong + 4 weak, average, momentum 0.7",6,1.7594,2000,1902
+"strong + 4 weak, average, momentum 0.7",9,1.7359,2000,1903
+"strong + 4 weak, hybrid",1,1.7704,2000,634
+"strong + 4 weak, hybrid",2,1.7638,2000,639
+"strong + 4 weak, hybrid",3,1.7608,2000,587
+"strong + 4 weak, hybrid",4,1.765,2000,955
+"strong + 4 weak, hybrid",5,1.7591,2000,857
+"strong + 4 weak, hybrid",6,1.7627,2000,959
+"strong + 4 weak, hybrid",9,1.7539,2000,852
+"strong + 4 weak, hybrid",10,1.7576,2000,957
+"strong + 4 weak, hybrid, gain 0.5",1,1.7609,2000,673
+"strong + 4 weak, hybrid, gain 0.5",2,1.7631,2000,982
+"strong + 4 weak, hybrid, gain 0.5",3,1.7682,2000,766
+"strong + 8 weak, add",1,2.2099,2000,1400
+"strong + 8 weak, add",2,2.043,2000,1376
+"strong + 8 weak, add",3,2.1186,2000,1174
+"strong + 8 weak, average",1,1.8313,2000,1292
+"strong + 8 weak, average",2,1.8117,2000,1276
+"strong + 8 weak, average",3,1.8336,2000,1424
+"strong + 8 weak, average, momentum 0.7",1,1.751,2000,1852
+"strong + 8 weak, average, momentum 0.7",2,1.749,2000,1868
+"strong + 8 weak, average, momentum 0.7",3,1.7514,2000,1853
+"strong + 8 weak, hybrid",1,1.7632,2000,950
+"strong + 8 weak, hybrid",2,1.7684,2000,965
+"strong + 8 weak, hybrid",3,1.7647,2000,1244
+teach 0 (control),1,1.778,2000,271
+teach 0 (control),2,1.7585,2000,298
+teach 0 (control),3,1.7689,2000,437
+teach 0 (control),4,1.7778,2000,503
+teach 0 (control),5,1.7609,2000,362
+teach 0 (control),6,1.7756,2000,497
+teach 0 (control),9,1.7667,2000,281
+teach 0 (control),10,1.7571,2000,719
+teach 2 per round,1,1.7749,2000,362
+teach 2 per round,2,1.755,2000,553
+teach 2 per round,3,1.7645,2000,377
+teach 2 per round,4,1.7734,2000,481
+teach 2 per round,5,1.7647,2000,1538
+teach 2 per round,6,1.7524,2000,248
+teach 2 per round,9,1.7561,2000,515
+teach 2 per round,10,1.7472,2000,370
+"teach 2, share 0.5",1,1.7872,2000,380
+"teach 2, share 0.5",2,1.7836,2000,516
+"teach 2, share 0.5",3,1.7858,2000,536
+teach 4 per round,1,1.7753,2000,325
+teach 4 per round,2,1.7674,2000,394
+teach 4 per round,3,1.7607,2000,490
+teach 8 per round,1,1.7692,2000,578
+teach 8 per round,2,1.7569,2000,499
+teach 8 per round,3,1.7561,2000,516
+teach 8 per round,4,1.7709,2000,614
+teach 8 per round,5,1.7559,2000,791
+teach 8 per round,6,1.7584,2000,501
+teach 8 per round,9,1.76,2000,602
+teach 8 per round,10,1.7495,2000,724
+"two strong, average",1,1.7321,2000,1145
+"two strong, average",2,1.7376,2000,1144
+"two strong, average",3,1.7268,2000,1146

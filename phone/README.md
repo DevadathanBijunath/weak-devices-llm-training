@@ -1,11 +1,11 @@
 # Phone trainer
 
-`phone_trainer.c` lets an Android phone join our network and train a slice of the shared AI. It needs no root and no app: it runs through adb.
+`phone_trainer.c` lets an Android phone join our network and train a slice of the shared model. It needs no root and no app: it runs through adb.
 The model code (`gpt_core.h`) comes from [PhoneGPT](https://github.com/udgamlabs/phonegpt) (MIT, see `LICENSE-phonegpt`), adjusted to match nanoGPT.
 The network part, slices and 8-bit updates are ours.
 
     zig cc -target aarch64-linux-musl -mcpu=cortex_a73 -O3 -ffast-math -static -w -o phone phone_trainer.c -lpthread -lm
-    adb push phone ../data/train.bin /data/local/tmp/ournet/
+    adb push phone ../src/data/train.bin /data/local/tmp/ournet/
     adb reverse tcp:47101 tcp:47101          # the phone reaches the coordinator through the USB cable
     adb shell "cd /data/local/tmp/ournet && taskset f0 ./phone --port 47101 --heads 2 --steps 12 --threads 4"
 
@@ -17,7 +17,7 @@ and supports 8-bit and 32-bit updates. `../tests/test_phone.py` checks its train
 - One shared 0.8M-parameter AI, 12 rounds in about 70 seconds. The Mac trained all of it (50 steps a round); the phone trained a half-width slice
   of 205,440 numbers (12 steps a round). Both took part in every round. Average training loss fell from 3.50 to 2.25.
 - The phone took 0.13-0.23 s per slice step and waited 3-4 s a round for the busy Mac. Battery stayed at 88% and 32.7 C, charging over USB.
-- This shows that it works. It does **not** show that the phone makes training faster or better. Logs: `../results/2026-12-21-phone/`.
+- This shows that it works. It does **not** show that the phone makes training faster or better. Logs: `../experiments/results/2026-12-21-phone/`.
 
 ## Teach vs train cost on the phone, 22 Dec 2026 (~08:15, on charger, 4 fast cores, `./phone --bench 20 --threads 4`)
 Batch 12 x 64 characters, random weights (timing only), three repeats:

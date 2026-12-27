@@ -1,4 +1,0 @@
-15:02:12 medium: one, 2000 steps, lr 2e-3 seed 1: 1.7386 (999 s)
-
-setup                          final score, each seed            mean
-medium: one, 2000 steps, lr 2e-3 1.7386                          1.7386

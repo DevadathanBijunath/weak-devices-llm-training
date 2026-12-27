@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite it as below."
+title: "Train, Slice, Teach or Stay Out? Weak, GPU-less Devices in Decentralised Language-Model Training"
+authors:
+  - name: "Devadathan B"
+type: software
+license: MIT
+repository-code: "https://github.com/DevadathanBijunath/weak-devices-llm-training"
+date-released: 2026-12-27
+keywords: [decentralized training, DiLoCo, local SGD, heterogeneous devices, edge devices, language models, federated learning]

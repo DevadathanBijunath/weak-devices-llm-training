@@ -1,5 +1,5 @@
 """The phone trainer must do the same training as PyTorch. Usage: python tests/test_phone.py <command that runs phone_trainer, port goes at the end>"""
-import json, os, secrets, socket, sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import json, os, secrets, socket, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
 import subprocess, numpy as np, torch, common, wire
 def check(cmd, ixfile, size, heads, fmt, rounds=3, H=4):
     m, T, B = common.build(size, 3, heads); sizes = common.sizes_of(m); base = common.flat(m); opt = common.optimizer(m); d = common.data('train'); ix = np.fromfile(ixfile, '<i4'); at = 0; err = np.zeros_like(base); worst = 0; lr = 4e-3
