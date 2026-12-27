@@ -12,6 +12,7 @@ Read any folder with `python src/sim.py report experiments/results/<folder>`; `p
 | `2026-12-21-phone` | First run with a real phone in the network (USB) |
 | `2026-12-22-real-victus-phone` | Laptop + phone over Tailscale (home internet), 8 rounds |
 | `2026-12-22-sim/many` | The main study: 1-8 weak devices, every combining rule, weak-device speed, momentum, teaching (up to 8 seeds) |
+| `2026-12-22-sim/mom-sweep-victus` | Outer momentum 0.5 / 0.7 / 0.9 with 4 weak devices, seeds 1-3, run on a second laptop (HP Victus) |
 | `2026-12-22-sim/medium` | A 4x larger model (3.2M parameters), two learning rates |
 | `2026-12-22-sim/tune` | The tuning seed (seed 7), used only to choose settings, never reported as a result |
 | `2026-12-22-sim/check`, `control78` | Simulator vs real network, and repeat-noise checks |

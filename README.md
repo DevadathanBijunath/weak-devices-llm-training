@@ -30,7 +30,7 @@ Details and every per-seed number are in [`experiments/`](experiments/).
 | Do two equal CPU laptops help each other? | **Yes.** Sharing every 50 steps in 8 bits, two are worth about 1.5, with 200x less data than sharing every step. |
 | Do quarter-speed devices help with plain averaging? | **No, they hurt**, more with every device: +0.011 / +0.030 / +0.059 loss with 2 / 4 / 8 devices. |
 | Why? | Their updates point almost the same way as the strong device's but are **only ~41% as long** (Figure 4), so averaging shrinks the step. Adding them instead overshoots. |
-| What fixes it? | **Outer momentum.** 4 weak devices + momentum beat the strong device alone on **7 of 7 seeds** (-0.023). Momentum *hurts* a device alone (+0.030), so turn it on only when weak devices join. |
+| What fixes it? | **Outer momentum.** 4 weak devices + momentum beat the strong device alone on **7 of 7 seeds** (-0.023). Momentum *hurts* a device alone (+0.030), so turn it on only when weak devices join. The value matters: **0.7** beat 0.5 and 0.9, and the gain reproduced on a second laptop (-0.021); 0.9 overshoots (+0.044). |
 | How fast must a device be? | Without momentum, about **¾ of the fastest device's speed** to help measurably. |
 | Should a weak device train a slice of the model? | At equal compute, a slice was **no better** than fewer steps on the whole model. |
 | Should it teach instead? | A **small, consistent gain**: -0.008, better on 8 of 8 seeds. Needs a better model to already exist. |
@@ -42,6 +42,10 @@ an exact single-process simulation of the network, which matches the real networ
 <p align="center"><img src="assets/fig4_update_length.png" width="760" alt="Update size and direction per round for strong, weak and equal devices"></p>
 <p align="center"><sub><b>Figure 4.</b> Left: a quarter-speed device's update (orange) is much shorter than the strong device's. Right: it
 points almost the same way as an equal device's would.</sub></p>
+
+<p align="center"><img src="assets/fig5_momentum.png" width="460" alt="Change in loss against outer momentum with 4 weak devices"></p>
+<p align="center"><sub><b>Figure 5.</b> With 4 weak devices, outer momentum has a clear best value: 0.7. Too little leaves the step short; 0.9 overshoots.
+Dots are seeds; below the grey line is better than the strong device alone.</sub></p>
 
 ## How it works
 
@@ -87,6 +91,7 @@ To run on real machines (laptops and a phone), see [`examples/real_devices.md`](
 | Update length and direction (Figure 4) | `python analysis/trace_updates.py` |
 | Main experiment, any seeds | `python src/sim.py many <out> 1,2,3` |
 | Weak-device speed, momentum, larger model | `python src/sim.py speed\|mom-confirm\|medium <out> <seeds>` |
+| Momentum value (0.5 / 0.7 / 0.9) | `python src/sim.py mom-sweep <out> 1,2,3` |
 | Teaching | `python src/teach.py <out> <seeds> <teacher.pt> "teach 0 (control),teach 8 per round"` |
 | Phone trainer against PyTorch | `python tests/test_phone.py <port> <ix file> <command that runs the trainer>` |
 | Energy per step on Windows (Intel RAPL) | `powershell -File energy\bench.ps1 <python.exe> 120 4 <teacher.pt>` |
@@ -109,8 +114,8 @@ docs/         the full lab notebook, with every experiment and decision in order
 
 ## Status and roadmap
 
-A paper is in preparation. Next: a second dataset (TinyStories), energy per job on laptops and the phone, more momentum settings, and
-larger models.
+A paper is in preparation. Next: a second dataset (TinyStories), energy per job on laptops and the phone, and
+larger models (a 5-seed check of the main result on the 3.2M-parameter model is running).
 
 ## Citation
 

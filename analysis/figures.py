@@ -84,3 +84,19 @@ if os.path.exists(TR):
     r.set_xlabel('round'); r.set_ylabel('cosine to strong device'); r.axhline(0, color='grey', lw=1); r.legend(fontsize=7)
     plt.tight_layout(); plt.savefig(os.path.join(OUT, 'fig4_update_length.png'), dpi=200)
     print('  fig4 mean length ratio weak/strong %.2f, equal/strong %.2f; mean cosine weak %.2f, equal %.2f' % ((a[:, 1] / a[:, 0]).mean(), (e[:, 1] / e[:, 0]).mean(), a[:, 3].mean(), e[:, 2].mean()))
+
+# Figure 5: the outer momentum value, with 4 weak devices (momentum 0 from 'many'; 0.5/0.7/0.9 from the Victus rerun, mom-sweep-victus)
+MS = os.path.join(HERE, '..', 'experiments', 'results', '2026-12-22-sim', 'mom-sweep-victus')
+if os.path.isdir(MS):
+    sw = {}
+    for f in os.listdir(MS):
+        if f.endswith('.json'): r = json.load(open(os.path.join(MS, f))); sw.setdefault(r['mom'], {})[r['seed']] = final(r)
+    sw[0.0] = by.get('strong + 4 weak, average', {})
+    al = by.get('one, 2000 steps', {}); moms = sorted(sw)
+    d = [[sw[m][s] - al[s] for s in (1, 2, 3) if s in sw[m] and s in al] for m in moms]
+    plt.figure(figsize=(4.6, 3.2)); plt.axhline(0, color='grey', lw=1, label='strong device alone')
+    for k, m in enumerate(moms): plt.scatter([m] * len(d[k]), d[k], color='#4a7ab8', s=14, alpha=0.6)
+    plt.plot(moms, [st.mean(x) for x in d], marker='o', color='#1f4e8c', label='strong + 4 weak, average (mean of 3 seeds)')
+    plt.xlabel('outer momentum'); plt.ylabel('change in held-out loss vs alone\n(lower is better)'); plt.legend(fontsize=7); plt.tight_layout()
+    plt.savefig(os.path.join(OUT, 'fig5_momentum.png'), dpi=200)
+    print('  fig5', [(m, round(st.mean(x), 4)) for m, x in zip(moms, d)])

@@ -99,6 +99,10 @@ SETS['mom4'] = {'strong + 4 weak, average, momentum 0.7': SETS['momentum']['stro
 SETS['mom12'] = {f'strong + {n} weak, average, momentum 0.7': arm([STRONG] + [WEAK] * n, 'average', mom=0.7) for n in (2, 1)}
 SETS['medium-lr'] = {'medium: one, 2000 steps, lr 2e-3': arm([STRONG], 'average', size='medium', lr=2e-3)}
 for _r in ('average', 'hybrid'): SETS['medium-lr-' + _r] = {f'medium: strong + 4 weak, {_r}, lr 2e-3': arm([STRONG] + [WEAK] * 4, _r, size='medium', lr=2e-3)}
+SETS['mom-sweep'] = {f'strong + 4 weak, average, momentum {m}': arm([STRONG] + [WEAK] * 4, 'average', mom=m) for m in (0.5, 0.7, 0.9)}   # one momentum value was the paper's main gap
+SETS['medium-confirm'] = {'medium: one, 2000 steps, lr 2e-3': arm([STRONG], 'average', size='medium', lr=2e-3),
+  **{f'medium: strong + 4 weak, {r}, lr 2e-3': arm([STRONG] + [WEAK] * 4, r, size='medium', lr=2e-3) for r in ('average', 'hybrid')},
+  'medium: strong + 4 weak, average, momentum 0.7, lr 2e-3': arm([STRONG] + [WEAK] * 4, 'average', mom=0.7, size='medium', lr=2e-3)}   # does the main result hold at 4x size?
 SETS['core'] = {k: v for k, v in SETS['many'].items() if 'average' not in k and k != 'two strong, add'}   # the trimmed set (Mac too slow for all)
 SETS['curve'] = {f'one, {s} steps': arm([STRONG], steps=s) for s in (1000, 1500)}   # extends the 'many' curve downwards
 
