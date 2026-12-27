@@ -1,0 +1,5 @@
+13:52:15 medium: strong + 4 weak, hybrid seed 1: 1.8629 (3878 s)
+14:43:48 medium: strong + 4 weak, hybrid seed 2: 1.8294 (3093 s)
+
+setup                          final score, each seed            mean
+medium: strong + 4 weak, hybrid 1.8629 1.8294                   1.8461

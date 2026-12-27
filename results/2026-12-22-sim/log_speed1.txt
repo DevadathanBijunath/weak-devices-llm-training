@@ -1,0 +1,13 @@
+11:57:18 strong + 1 weak at 37/50, add seed 1: 1.7751 (814 s)
+12:13:30 strong + 1 weak at 37/50, average seed 1: 1.7521 (971 s)
+12:29:01 strong + 1 weak at 25/50, add seed 1: 1.7622 (931 s)
+12:38:06 strong + 1 weak at 25/50, average seed 1: 1.7734 (545 s)
+12:43:18 strong + 1 weak, average seed 1: 1.7699 (313 s)
+
+setup                          final score, each seed            mean
+strong + 1 weak at 25/50, add  1.7622                          1.7622
+strong + 1 weak at 25/50, average 1.7734                          1.7734
+strong + 1 weak at 37/50, add  1.7751                          1.7751
+strong + 1 weak at 37/50, average 1.7521                          1.7521
+two strong, average            1.7321                          1.7321
+strong + 1 weak, average       1.7699                          1.7699

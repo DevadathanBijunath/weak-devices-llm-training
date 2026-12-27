@@ -1,0 +1,1 @@
+07:50:56 strong + 8 weak, add seed 3: 2.1186 (1174 s)

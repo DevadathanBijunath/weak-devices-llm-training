@@ -1,0 +1,4 @@
+14:25:09 strong + 4 weak, average, momentum 0.7 seed 5: 1.7394 (1908 s)
+
+setup                          final score, each seed            mean
+strong + 4 weak, average, momentum 0.7 1.7394                          1.7394

@@ -1,0 +1,55 @@
+{"t": 1797864137.182, "event": "joined", "id": 0, "name": "t0"}
+{"t": 1797864137.807, "event": "joined", "id": 1, "name": "t1"}
+{"t": 1797864137.892, "event": "start", "params": 804096, "host": "127.0.0.1", "port": 0, "size": "small", "seed": 2001, "trainers": 2, "mode": "local", "fmt": "int8", "local_steps": 50, "rounds": 40, "snap": 4, "lr": 0.004, "outer_lr": 1.0, "outer_momentum": 0.7, "timeout": 600.0, "idle": 120, "verbose": false}
+{"t": 1797864137.899, "event": "snapshot", "step": 0}
+{"t": 1797864144.709, "event": "round", "round": 1, "trainers": [0, 1], "too_slow": [], "loss": 3.4614, "up": 1001224, "down": 6433192}
+{"t": 1797864149.261, "event": "round", "round": 2, "trainers": [0, 1], "too_slow": [], "loss": 2.6715, "up": 2002448, "down": 8041732}
+{"t": 1797864153.99, "event": "round", "round": 3, "trainers": [0, 1], "too_slow": [], "loss": 2.6391, "up": 3003672, "down": 9650272}
+{"t": 1797864158.191, "event": "round", "round": 4, "trainers": [0, 1], "too_slow": [], "loss": 2.5877, "up": 4004896, "down": 11258812}
+{"t": 1797864158.198, "event": "snapshot", "step": 200}
+{"t": 1797864162.342, "event": "round", "round": 5, "trainers": [0, 1], "too_slow": [], "loss": 2.5083, "up": 5006120, "down": 12867352}
+{"t": 1797864167.174, "event": "round", "round": 6, "trainers": [0, 1], "too_slow": [], "loss": 2.4824, "up": 6007344, "down": 14475892}
+{"t": 1797864172.07, "event": "round", "round": 7, "trainers": [0, 1], "too_slow": [], "loss": 2.4323, "up": 7008568, "down": 16084432}
+{"t": 1797864178.146, "event": "round", "round": 8, "trainers": [0, 1], "too_slow": [], "loss": 2.3763, "up": 8009792, "down": 17692972}
+{"t": 1797864178.169, "event": "snapshot", "step": 400}
+{"t": 1797864185.285, "event": "round", "round": 9, "trainers": [0, 1], "too_slow": [], "loss": 2.3367, "up": 9011016, "down": 19301512}
+{"t": 1797864191.135, "event": "round", "round": 10, "trainers": [0, 1], "too_slow": [], "loss": 2.2602, "up": 10012240, "down": 20910052}
+{"t": 1797864196.162, "event": "round", "round": 11, "trainers": [0, 1], "too_slow": [], "loss": 2.2235, "up": 11013464, "down": 22518594}
+{"t": 1797864201.683, "event": "round", "round": 12, "trainers": [0, 1], "too_slow": [], "loss": 2.1838, "up": 12014688, "down": 24127136}
+{"t": 1797864201.704, "event": "snapshot", "step": 600}
+{"t": 1797864205.757, "event": "round", "round": 13, "trainers": [0, 1], "too_slow": [], "loss": 2.147, "up": 13015912, "down": 25735678}
+{"t": 1797864210.035, "event": "round", "round": 14, "trainers": [0, 1], "too_slow": [], "loss": 2.1276, "up": 14017136, "down": 27344220}
+{"t": 1797864214.468, "event": "round", "round": 15, "trainers": [0, 1], "too_slow": [], "loss": 2.0828, "up": 15018360, "down": 28952762}
+{"t": 1797864219.366, "event": "round", "round": 16, "trainers": [0, 1], "too_slow": [], "loss": 2.0524, "up": 16019584, "down": 30561304}
+{"t": 1797864219.372, "event": "snapshot", "step": 800}
+{"t": 1797864223.973, "event": "round", "round": 17, "trainers": [0, 1], "too_slow": [], "loss": 2.0192, "up": 17020808, "down": 32169846}
+{"t": 1797864229.225, "event": "round", "round": 18, "trainers": [0, 1], "too_slow": [], "loss": 1.9779, "up": 18022032, "down": 33778388}
+{"t": 1797864234.287, "event": "round", "round": 19, "trainers": [0, 1], "too_slow": [], "loss": 1.9612, "up": 19023256, "down": 35386930}
+{"t": 1797864240.398, "event": "round", "round": 20, "trainers": [0, 1], "too_slow": [], "loss": 1.9259, "up": 20024480, "down": 36995472}
+{"t": 1797864240.463, "event": "snapshot", "step": 1000}
+{"t": 1797864246.22, "event": "round", "round": 21, "trainers": [0, 1], "too_slow": [], "loss": 1.898, "up": 21025704, "down": 38604014}
+{"t": 1797864251.4, "event": "round", "round": 22, "trainers": [0, 1], "too_slow": [], "loss": 1.8756, "up": 22026928, "down": 40212556}
+{"t": 1797864256.087, "event": "round", "round": 23, "trainers": [0, 1], "too_slow": [], "loss": 1.8492, "up": 23028152, "down": 41821098}
+{"t": 1797864260.687, "event": "round", "round": 24, "trainers": [0, 1], "too_slow": [], "loss": 1.8279, "up": 24029376, "down": 43429640}
+{"t": 1797864260.704, "event": "snapshot", "step": 1200}
+{"t": 1797864264.451, "event": "round", "round": 25, "trainers": [0, 1], "too_slow": [], "loss": 1.797, "up": 25030600, "down": 45038182}
+{"t": 1797864269.095, "event": "round", "round": 26, "trainers": [0, 1], "too_slow": [], "loss": 1.7982, "up": 26031824, "down": 46646724}
+{"t": 1797864274.706, "event": "round", "round": 27, "trainers": [0, 1], "too_slow": [], "loss": 1.7574, "up": 27033048, "down": 48255266}
+{"t": 1797864280.103, "event": "round", "round": 28, "trainers": [0, 1], "too_slow": [], "loss": 1.7484, "up": 28034272, "down": 49863808}
+{"t": 1797864280.232, "event": "snapshot", "step": 1400}
+{"t": 1797864286.251, "event": "round", "round": 29, "trainers": [0, 1], "too_slow": [], "loss": 1.736, "up": 29035496, "down": 51472350}
+{"t": 1797864292.826, "event": "round", "round": 30, "trainers": [0, 1], "too_slow": [], "loss": 1.7236, "up": 30036720, "down": 53080892}
+{"t": 1797864301.83, "event": "round", "round": 31, "trainers": [0, 1], "too_slow": [], "loss": 1.7068, "up": 31037944, "down": 54689434}
+{"t": 1797864308.612, "event": "round", "round": 32, "trainers": [0, 1], "too_slow": [], "loss": 1.6906, "up": 32039168, "down": 56297976}
+{"t": 1797864308.65, "event": "snapshot", "step": 1600}
+{"t": 1797864314.731, "event": "round", "round": 33, "trainers": [0, 1], "too_slow": [], "loss": 1.6779, "up": 33040392, "down": 57906518}
+{"t": 1797864321.377, "event": "round", "round": 34, "trainers": [0, 1], "too_slow": [], "loss": 1.6827, "up": 34041616, "down": 59515060}
+{"t": 1797864328.725, "event": "round", "round": 35, "trainers": [0, 1], "too_slow": [], "loss": 1.6405, "up": 35042840, "down": 61123602}
+{"t": 1797864335.724, "event": "round", "round": 36, "trainers": [0, 1], "too_slow": [], "loss": 1.6362, "up": 36044064, "down": 62732144}
+{"t": 1797864335.755, "event": "snapshot", "step": 1800}
+{"t": 1797864341.922, "event": "round", "round": 37, "trainers": [0, 1], "too_slow": [], "loss": 1.6478, "up": 37045288, "down": 64340686}
+{"t": 1797864348.922, "event": "round", "round": 38, "trainers": [0, 1], "too_slow": [], "loss": 1.6286, "up": 38046512, "down": 65949228}
+{"t": 1797864354.777, "event": "round", "round": 39, "trainers": [0, 1], "too_slow": [], "loss": 1.6044, "up": 39047736, "down": 67557770}
+{"t": 1797864364.722, "event": "round", "round": 40, "trainers": [0, 1], "too_slow": [], "loss": 1.6228, "up": 40048960, "down": 69166312}
+{"t": 1797864364.792, "event": "snapshot", "step": 2000}
+{"t": 1797864364.793, "event": "finished", "seconds": 226.9, "up": 40048960, "down": 70774852}

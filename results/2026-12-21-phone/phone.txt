@@ -1,0 +1,14 @@
+training 205440 numbers, 12 steps per round
+round 0 loss 3.8861 train 1.77 s wait 4.38 s temp 32.7 battery 88% current 226 mA
+round 1 loss 2.8517 train 2.38 s wait 2.90 s temp 32.7 battery 88% current -441 mA
+round 2 loss 2.6923 train 2.79 s wait 2.77 s temp 32.7 battery 88% current -54 mA
+round 3 loss 2.6436 train 2.36 s wait 3.74 s temp 32.7 battery 88% current 11 mA
+round 4 loss 2.6248 train 1.75 s wait 3.87 s temp 32.7 battery 88% current -432 mA
+round 5 loss 2.5530 train 1.90 s wait 3.52 s temp 32.8 battery 88% current -198 mA
+round 6 loss 2.5575 train 2.11 s wait 3.35 s temp 32.8 battery 88% current -172 mA
+round 7 loss 2.5248 train 2.56 s wait 2.68 s temp 32.7 battery 88% current -100 mA
+round 8 loss 2.5238 train 1.93 s wait 3.21 s temp 32.7 battery 88% current 66 mA
+round 9 loss 2.4956 train 1.73 s wait 3.26 s temp 32.7 battery 88% current 104 mA
+round 10 loss 2.4696 train 1.61 s wait 3.60 s temp 32.7 battery 88% current 57 mA
+round 11 loss 2.4667 train 1.56 s wait 3.21 s temp 32.7 battery 88% current -68 mA
+finished

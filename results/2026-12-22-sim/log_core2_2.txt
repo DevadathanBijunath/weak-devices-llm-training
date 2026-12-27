@@ -1,0 +1,24 @@
+08:21:26 strong + 8 weak, average seed 2: 1.8117 (1276 s)
+08:35:16 strong + 4 weak, average seed 2: 1.7869 (830 s)
+08:51:21 strong + 8 weak, hybrid seed 2: 1.7684 (965 s)
+09:01:59 strong + 4 weak, hybrid seed 2: 1.7638 (639 s)
+09:12:07 one, 3000 steps seed 2: 1.7017 (607 s)
+09:22:52 strong + 2 weak, average seed 2: 1.7729 (645 s)
+09:29:16 one, 2000 steps seed 2: 1.7601 (385 s)
+09:35:54 one, 2500 steps seed 2: 1.7278 (398 s)
+09:46:18 strong + 1 weak, add seed 2: 1.7622 (624 s)
+09:56:12 strong + 2 weak, add seed 2: 1.7596 (594 s)
+10:07:47 8 weak only seed 2: 3.111 (695 s)
+
+setup                          final score, each seed            mean
+strong + 8 weak, average       1.8117                          1.8117
+strong + 4 weak, average       1.7869                          1.7869
+strong + 8 weak, hybrid        1.7684                          1.7684
+strong + 4 weak, hybrid        1.7638                          1.7638
+one, 3000 steps                1.7017                          1.7017
+strong + 2 weak, average       1.7729                          1.7729
+one, 2000 steps                1.7601                          1.7601
+one, 2500 steps                1.7278                          1.7278
+strong + 1 weak, add           1.7622                          1.7622
+strong + 2 weak, add           1.7596                          1.7596
+8 weak only                    3.1110                          3.1110

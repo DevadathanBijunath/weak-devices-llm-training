@@ -1,0 +1,4 @@
+16:04:29 medium: strong + 4 weak, hybrid, lr 2e-3 seed 1: 1.7303 (3570 s)
+
+setup                          final score, each seed            mean
+medium: strong + 4 weak, hybrid, lr 2e-3 1.7303                          1.7303
