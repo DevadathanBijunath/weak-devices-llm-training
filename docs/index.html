@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train, Slice, Teach or Stay Out? Weak, GPU-less devices in decentralised LLM training</title>
+<meta name="description" content="A measurement study: what should a slow, GPU-less device (old laptop, phone) do when many computers train one language model together?">
+<meta name="author" content="Devadathan B">
+<style>
+:root{--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6760;--line:#e4e0d8;--card:#ffffff;--acc:#1d4ed8;--avg:#c2410c;--add:#8a8478;--hyb:#0f766e;--mom:#1d4ed8;--code:#f2efe8}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe7;--mut:#a29e95;--line:#2c2b28;--card:#1c1b19;--acc:#7aa2ff;--avg:#fb923c;--add:#9c968a;--hyb:#2dd4bf;--mom:#7aa2ff;--code:#22211e}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 ui-serif,Georgia,"Times New Roman",serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+header{padding:72px 0 28px;border-bottom:1px solid var(--line)}
+.kicker{font:600 12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:14px 0 14px;letter-spacing:-.01em}
+.lede{font-size:20px;color:var(--mut);margin:0 0 22px;max-width:700px}
+.by{font:15px ui-sans-serif,system-ui,sans-serif;color:var(--mut)}
+.by b{color:var(--fg)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{font:600 14px ui-sans-serif,system-ui,sans-serif;padding:9px 16px;border-radius:999px;border:1px solid var(--line);color:var(--fg);text-decoration:none;background:var(--card)}
+.btn.p{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+h2{font-size:28px;margin:64px 0 10px;letter-spacing:-.005em}
+h3{font:600 16px ui-sans-serif,system-ui,sans-serif;margin:28px 0 6px}
+p{margin:0 0 14px}
+.sans{font-family:ui-sans-serif,system-ui,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:36px 0 8px}
+.stat{background:var(--card);padding:18px 16px}
+.stat .v{font:700 28px/1.1 ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stat .l{font:13px/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--mut);margin-top:6px}
+@media (max-width:680px){.stats{grid-template-columns:repeat(2,1fr)}}
+figure{margin:22px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px}
+figcaption{font:14px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--mut);margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{font:600 13px ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.off{opacity:.38}
+svg text{font:12px ui-sans-serif,system-ui,sans-serif;fill:var(--mut)}
+.tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font:13px/1.4 ui-sans-serif,system-ui,sans-serif;padding:8px 10px;border-radius:8px;opacity:0;transition:opacity .1s;max-width:260px;z-index:5}
+table{width:100%;border-collapse:collapse;font:15px/1.45 ui-sans-serif,system-ui,sans-serif;margin:14px 0}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.good{color:var(--hyb);font-weight:600}.bad{color:var(--avg);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+@media (max-width:680px){.steps{grid-template-columns:1fr 1fr}}
+.stepc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.45 ui-sans-serif,system-ui,sans-serif}
+.stepc b{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+pre{background:var(--code);border-radius:10px;padding:14px 16px;overflow:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+.note{font:14px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--mut);border-left:3px solid var(--line);padding-left:12px}
+footer{margin:80px 0 40px;padding-top:20px;border-top:1px solid var(--line);font:14px ui-sans-serif,system-ui,sans-serif;color:var(--mut)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="tip" id="tip"></div>
+<header><div class="wrap">
+  <div class="kicker">Research project · decentralised training</div>
+  <h1>Train, Slice, Teach or Stay Out?</h1>
+  <p class="lede">When thousands of ordinary computers train one language model together, what should a slow device with no GPU do, and does it help at all?</p>
+  <div class="by"><b>Devadathan B</b> · independent researcher · paper in preparation</div>
+  <div class="btns">
+    <a class="btn p" href="https://github.com/DevadathanBijunath/weak-devices-llm-training">Code and data</a>
+    <a class="btn" href="#results">Results</a>
+    <a class="btn" href="#run">Run it yourself</a>
+    <a class="btn" href="#cite">Cite</a>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="stats sans" id="stats">
+    <div class="stat"><div class="v bad" id="s1">+0.059</div><div class="l">worse with 8 slow devices and plain averaging</div></div>
+    <div class="stat"><div class="v">41%</div><div class="l">how long a slow device's update is, compared to the fast one's</div></div>
+    <div class="stat"><div class="v good" id="s3">−0.023</div><div class="l">better with outer momentum, on 7 of 7 seeds</div></div>
+    <div class="stat"><div class="v">1 phone</div><div class="l">an unrooted Android trained in the real network</div></div>
+  </div>
+
+  <h2>The idea</h2>
+  <p>Chess engines got strong because volunteers lent their computers: Stockfish's <a href="https://tests.stockfishchess.org/">Fishtest</a> and <a href="https://lczero.org/">Leela Chess Zero</a> turned ordinary PCs into one big lab. Language models could be trained the same way, with laptops and phones joining and leaving freely. Data centres used about 415 TWh of electricity in 2024, and the demand keeps growing.</p>
+  <p>But most of those devices are slow and have no GPU. I built a small, open training network that runs on CPU-only laptops and a phone over home internet, and measured what such a device should do: <b>train the whole model</b>, <b>train a slice of it</b>, <b>teach</b> (label data with a better model), or <b>stay out</b>.</p>
+
+  <h3>How the network works</h3>
+  <div class="steps">
+    <div class="stepc"><b>1 · Join</b>A laptop or phone connects to the coordinator, proves it holds a shared token, and gets the latest model.</div>
+    <div class="stepc"><b>2 · Train</b>Each device trains for one round: 50 steps on a fast device, about 12 on a quarter-speed one.</div>
+    <div class="stepc"><b>3 · Send</b>It sends back only its change to the model, packed into 8-bit numbers with error feedback.</div>
+    <div class="stepc"><b>4 · Combine</b>The coordinator merges the changes (average, add or hybrid, with outer momentum) and starts the next round.</div>
+  </div>
+
+  <h2 id="results">What happens when slow devices join</h2>
+  <p>One fast device, plus 1 to 8 devices running at a quarter of its speed. The graph shows how much the final loss changes compared with the fast device training alone. <b>Below zero is better.</b> Bars are 95% confidence intervals over seeds. Hover over a point for details; click a rule to hide or show it.</p>
+  <figure>
+    <div class="legend" id="leg1"></div>
+    <svg id="c1" viewBox="0 0 800 380" width="100%" role="img" aria-label="Change in loss against number of slow devices, for each combining rule"></svg>
+    <figcaption>Small GPT (0.8M parameters), character-level Shakespeare, 2,000 steps of the fast device. Plain averaging gets worse with every slow device. Adding the updates overshoots and breaks with 8 devices (off the scale). With outer momentum 0.7, the same slow devices make the result better than the fast device alone.</figcaption>
+  </figure>
+
+  <h3>Why: the updates are short, not wrong</h3>
+  <p>A slow device's update points almost the same way as an extra fast device's would, but it is only about <b>41% as long</b>, because it took fewer steps. Averaging it in therefore shrinks the combined step, and the model learns more slowly. Outer momentum carries speed from one round to the next, which makes up for the shorter step.</p>
+
+  <h2>How much momentum?</h2>
+  <p>With 4 slow devices, I tried outer momentum 0.5, 0.7 and 0.9 on a second laptop. 0.7 was best and repeated the earlier result on different hardware. 0.9 overshoots and is worse than leaving the slow devices out altogether.</p>
+  <figure>
+    <svg id="c2" viewBox="0 0 800 300" width="100%" role="img" aria-label="Change in loss against outer momentum with 4 slow devices"></svg>
+    <figcaption>Change in loss compared with the fast device alone, with 4 slow devices and averaging. Momentum 0 comes from the main runs; 0.5, 0.7 and 0.9 were run on an HP Victus laptop.</figcaption>
+  </figure>
+
+  <h2>What should a slow device do?</h2>
+  <table>
+    <thead><tr><th>Job</th><th>Result</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Train the whole model, plain averaging</td><td class="num">+0.011 / +0.030 / +0.059 with 2 / 4 / 8 devices</td><td class="bad">Hurts</td></tr>
+      <tr><td>Train the whole model, averaging + momentum 0.7</td><td class="num">−0.023 with 4 devices, 7 of 7 seeds</td><td class="good">Helps</td></tr>
+      <tr><td>Train the whole model, hybrid rule</td><td>Safe: never far worse than the fast device alone</td><td>Safe default</td></tr>
+      <tr><td>Train a slice of the model</td><td>No better than fewer steps on the whole model</td><td>No gain</td></tr>
+      <tr><td>Teach (label data with a better model)</td><td class="num">−0.008, 8 of 8 seeds</td><td class="good">Small gain</td></tr>
+      <tr><td>Be fast enough</td><td>Without momentum, about ¾ of the fastest device's speed is needed to help</td><td>Threshold</td></tr>
+    </tbody>
+  </table>
+  <div id="extra"></div>
+  <p class="note">These results come from one small model and one dataset, so treat them as a careful starting point, not a law. The many-device results use an exact single-process simulation of the network, which matches the real network to 4 decimal places (1.7628 vs 1.7626).</p>
+
+  <h2>A real phone in the network</h2>
+  <p>A Samsung Galaxy M31, with no root and no app, trained in the network through a single 1.9 MB program written in C, connected over USB and over Tailscale. It matched PyTorch to within about 0.5% in 8-bit mode, and it pauses itself above 42 °C.</p>
+
+  <h2 id="run">Run it yourself</h2>
+<pre>git clone https://github.com/DevadathanBijunath/weak-devices-llm-training
+cd weak-devices-llm-training
+pip install -r requirements.txt
+
+python tests/test_network.py          # 11 checks of the network (~3 min on a laptop CPU)
+python src/sim.py many my_results 1   # one seed of the main experiment
+python analysis/stats.py              # every comparison, with 95% intervals</pre>
+  <p class="sans" style="font-size:15px">To join real machines, see <a href="https://github.com/DevadathanBijunath/weak-devices-llm-training/blob/main/examples/real_devices.md">examples/real_devices.md</a>. Every result file behind this page is in <a href="https://github.com/DevadathanBijunath/weak-devices-llm-training/tree/main/experiments">experiments/</a>.</p>
+
+  <h2 id="cite">Cite</h2>
+<pre>@misc{devadathan2026weak,
+  author = {Devadathan B},
+  title  = {Train, Slice, Teach or Stay Out? Weak, GPU-less Devices
+            in Decentralised Language-Model Training},
+  year   = {2026},
+  url    = {https://github.com/DevadathanBijunath/weak-devices-llm-training}
+}</pre>
+</main>
+<footer><div class="wrap">Devadathan B · MIT licence · numbers on this page are read from <code>docs/data.json</code>, made by <code>analysis/site_data.py</code> from the saved results.</div></footer>
+
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tip = document.getElementById('tip');
+const show = (e, h) => { tip.innerHTML = h; tip.style.opacity = 1; tip.style.left = Math.min(e.clientX + 14, innerWidth - 270) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; };
+const hide = () => tip.style.opacity = 0;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (p, t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const f3 = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(3);
+
+function axes(svg, X, Y, yTicks, xTicks, xLab, yLab, W, H, m) {
+  for (const t of yTicks) { el(svg, 'line', {x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: css(t === 0 ? '--mut' : '--line'), 'stroke-width': t === 0 ? 1.2 : 1});
+    el(svg, 'text', {x: m.l - 8, y: Y(t) + 4, 'text-anchor': 'end'}).textContent = f3(t).replace('+0.000', '0').replace('0.000', '0'); }
+  for (const [v, s] of xTicks) el(svg, 'text', {x: X(v), y: H - m.b + 20, 'text-anchor': 'middle'}).textContent = s;
+  el(svg, 'text', {x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle'}).textContent = xLab;
+  el(svg, 'text', {x: 14, y: m.t - 10}).textContent = yLab;
+}
+
+function chart1(d) {
+  const svg = document.getElementById('c1'), m = {l: 58, r: 18, t: 34, b: 50}; let W = 800, H = 380;
+  const xs = [0, 1, 2, 4, 8], xpos = v => xs.indexOf(v);
+  const X = v => m.l + xpos(v) / (xs.length - 1) * (W - m.l - m.r), lo = -0.05, hi = 0.09, Y = v => m.t + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - m.t - m.b);
+  const rules = [['average', 'Plain averaging', '--avg'], ['add', 'Add', '--add'], ['hybrid', 'Hybrid', '--hyb'], ['average, momentum 0.7', 'Averaging + momentum 0.7', '--mom']];
+  const on = Object.fromEntries(rules.map(r => [r[0], true]));
+  const leg = document.getElementById('leg1');
+  rules.forEach(([k, name, c]) => { const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = `<i style="background:${css(c)}"></i>${name}`;
+    b.onclick = () => { on[k] = !on[k]; b.classList.toggle('off', !on[k]); draw(); }; leg.appendChild(b); });
+  function draw() {
+    W = Math.max(340, Math.min(800, svg.parentNode.clientWidth - 36)); H = Math.round(W * (W < 560 ? 0.72 : 0.475)); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = '';
+    axes(svg, X, Y, [-0.04, -0.02, 0, 0.02, 0.04, 0.06, 0.08], xs.map(v => [v, String(v)]), W < 560 ? 'quarter-speed devices joining' : 'number of quarter-speed devices joining one fast device', W < 560 ? 'change in loss (lower is better)' : 'change in loss vs fast device alone (lower is better)', W, H, m);
+    rules.forEach(([k, name, c], ri) => {
+      if (!on[k]) return; const col = css(c), dx = (ri - 1.5) * 7;
+      const pts = [[0, {mean: 0, lo: 0, hi: 0}], ...xs.slice(1).filter(n => d.weak[k][n]).map(n => [n, d.weak[k][n]])];
+      el(svg, 'polyline', {points: pts.map(([n, v]) => `${X(n) + dx},${Y(v.mean)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-linejoin': 'round'});
+      for (const [n, v] of pts) {
+        if (n) el(svg, 'line', {x1: X(n) + dx, x2: X(n) + dx, y1: Y(v.lo), y2: Y(v.hi), stroke: col, 'stroke-width': 1.5, opacity: .55});
+        const off = v.mean > hi; const c0 = el(svg, off ? 'path' : 'circle', off ? {d: `M${X(n) + dx - 6},${Y(hi) + 8} l6,-10 l6,10 z`, fill: col} : {cx: X(n) + dx, cy: Y(v.mean), r: n ? 5 : 3.5, fill: col, stroke: css('--card'), 'stroke-width': 1.5});
+        if (off) el(svg, 'text', {x: X(n) + dx - 10, y: Y(hi) + 24, 'text-anchor': 'end'}).textContent = `${f3(v.mean)} (off scale)`;
+        if (n) { c0.style.cursor = 'pointer'; c0.addEventListener('mousemove', e => show(e, `<b>${name}</b><br>1 fast + ${n} slow: ${f3(v.mean)}<br>95% CI ${f3(v.lo)} to ${f3(v.hi)}<br>better than alone on ${v.better} of ${v.n} seeds`)); c0.addEventListener('mouseleave', hide); }
+      }
+    });
+  }
+  draw(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw); addEventListener('resize', draw);
+}
+
+function chart2(d) {
+  const svg = document.getElementById('c2'), m = {l: 58, r: 18, t: 30, b: 50}; let W = 800, H = 300;
+  const keys = Object.keys(d.momentum).sort((a, b) => a - b), X = v => m.l + v / 0.9 * (W - m.l - m.r), lo = -0.04, hi = 0.07, Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  function draw() {
+    W = Math.max(340, Math.min(800, svg.parentNode.clientWidth - 36)); H = Math.round(W * (W < 560 ? 0.6 : 0.375)); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = ''; const col = css('--mom');
+    axes(svg, X, Y, [-0.03, 0, 0.03, 0.06], keys.map(k => [+k, (+k).toFixed(1)]), 'outer momentum', 'change in loss vs fast device alone', W, H, m);
+    el(svg, 'polyline', {points: keys.map(k => `${X(+k)},${Y(d.momentum[k].mean)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.2});
+    for (const k of keys) { const v = d.momentum[k];
+      el(svg, 'line', {x1: X(+k), x2: X(+k), y1: Y(v.lo), y2: Y(v.hi), stroke: col, 'stroke-width': 1.5, opacity: .55});
+      const best = k === '0.7', c0 = el(svg, 'circle', {cx: X(+k), cy: Y(v.mean), r: best ? 7 : 5, fill: best ? col : css('--card'), stroke: col, 'stroke-width': 2});
+      el(svg, 'text', {x: X(+k) + (k === '0.9' ? -10 : 10), y: Y(v.mean) - 10, 'text-anchor': k === '0.9' ? 'end' : 'start'}).textContent = f3(v.mean) + (best ? '  best' : '');
+      c0.style.cursor = 'pointer'; c0.addEventListener('mousemove', e => show(e, `<b>Momentum ${k}</b><br>change ${f3(v.mean)}<br>95% CI ${f3(v.lo)} to ${f3(v.hi)}<br>better on ${v.better} of ${v.n} seeds`)); c0.addEventListener('mouseleave', hide); }
+  }
+  draw(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw); addEventListener('resize', draw);
+}
+
+function extra(d) {
+  const ks = Object.keys(d.extra || {}).filter(k => d.extra[k]); if (!ks.length) return;
+  let h = '<h3>Newer experiments</h3><table><thead><tr><th>Setup</th><th>Change vs alone (95% CI)</th><th>Seeds better</th></tr></thead><tbody>';
+  for (const k of ks.sort()) { const v = d.extra[k]; h += `<tr><td>${k}</td><td class="num ${v.hi < 0 ? 'good' : v.lo > 0 ? 'bad' : ''}">${f3(v.mean)} (${f3(v.lo)} to ${f3(v.hi)})</td><td class="num">${v.better} of ${v.n}</td></tr>`; }
+  document.getElementById('extra').innerHTML = h + '</tbody></table>';
+}
+
+fetch('data.json').then(r => r.json()).then(d => {
+  chart1(d); chart2(d); extra(d);
+  const a8 = d.weak.average[8], m4 = d.weak['average, momentum 0.7'][4];
+  if (a8) document.getElementById('s1').textContent = f3(a8.mean);
+  if (m4) document.getElementById('s3').textContent = f3(m4.mean);
+}).catch(() => { document.getElementById('c1').outerHTML = '<p class="note">Open this page through a web server (GitHub Pages) to see the interactive charts.</p>'; });
+</script>
+</body>
+</html>

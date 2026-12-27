@@ -65,6 +65,8 @@ flowchart LR
 - **Three combining rules.** `average` (step-weighted), `add` (count the busiest device fully, add the rest), and **`hybrid`** (new:
   average the slow devices among themselves, then add them on top, so their weight stays bounded no matter how many join).
 - **A phone trainer in C** ([`phone/`](phone/)): one static 1.9 MB file, no root, no app, runs through `adb`, pauses above 42 °C.
+- **An update check against bad devices**: the coordinator clips each update to twice the median length per step and drops any
+  update not aimed like the coordinate-wise median update. In a short test on a tiny model, a device sending reversed, 4x-long updates had no effect with the check (full results are running).
 - **Simple, safe messages**: a length, a JSON header and raw numbers, so they cannot run code. Each device proves it knows a shared
   token (HMAC challenge).
 
@@ -76,6 +78,7 @@ cd weak-devices-llm-training
 pip install -r requirements.txt
 
 python tests/test_network.py              # 11 checks of the network (about 3 minutes on a laptop CPU)
+python tests/test_sim.py                  # 3 fast checks of the simulator, including the bad-device check (~30 s)
 python src/sim.py many my_results 1       # one seed of the main experiment
 python src/sim.py report my_results       # scores, "worth" in strong-device steps, share of weak work counted
 ```
@@ -92,6 +95,8 @@ To run on real machines (laptops and a phone), see [`examples/real_devices.md`](
 | Main experiment, any seeds | `python src/sim.py many <out> 1,2,3` |
 | Weak-device speed, momentum, larger model | `python src/sim.py speed\|mom-confirm\|medium <out> <seeds>` |
 | Momentum value (0.5 / 0.7 / 0.9) | `python src/sim.py mom-sweep <out> 1,2,3` |
+| Higher learning rate on weak devices | `python src/sim.py lr-scale <out> 1,2,3` |
+| A broken or cheating device, with and without the update check | `python src/sim.py bad-device <out> 1,2,3` |
 | Teaching | `python src/teach.py <out> <seeds> <teacher.pt> "teach 0 (control),teach 8 per round"` |
 | Phone trainer against PyTorch | `python tests/test_phone.py <port> <ix file> <command that runs the trainer>` |
 | Energy per step on Windows (Intel RAPL) | `powershell -File energy\bench.ps1 <python.exe> 120 4 <teacher.pt>` |
@@ -103,13 +108,13 @@ The teacher for `teach.py` (a 10.7M-parameter nanoGPT checkpoint) is not include
 ```
 src/          the network (coordinator, trainer, 8-bit wire format), the simulator, the teaching job, data
 phone/        C trainer for Android phones
-tests/        network and phone tests
+tests/        network, simulator and phone tests
 experiments/  per-seed results (JSON) for every experiment
-analysis/     statistics and figures
+analysis/     statistics, figures and the website's data
 assets/       figures
 energy/       energy measurement on Windows laptops
 examples/     running on real devices
-docs/         the full lab notebook, with every experiment and decision in order
+docs/         project website (index.html, data.json) and the full lab notebook
 ```
 
 ## Status and roadmap

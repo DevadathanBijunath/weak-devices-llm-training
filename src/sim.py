@@ -8,7 +8,7 @@ import numpy as np, torch, common, wire
 
 H = 50   # steps the strong device does per round
 
-def simulate(devices, seed, steps=2000, rule='average', mom=0.0, lr=4e-3, size='small', snaps=(), H=H, gain=0.0, trace=None):
+def simulate(devices, seed, steps=2000, rule='average', mom=0.0, lr=4e-3, size='small', snaps=(), H=H, gain=0.0, trace=None, check=False):
     """devices: list of dicts with steps (per round), heads (0 = whole AI), top (0 = all layers). Returns {step: flat weights} at snaps and the end."""
     torch.manual_seed(seed); full, T, B = common.build(size, seed); base = common.flat(full); sizes = common.sizes_of(full)
     err_down = np.zeros_like(base); vel = np.zeros_like(base); d = common.data('train'); out = {}; rounds = steps // H
@@ -20,7 +20,8 @@ def simulate(devices, seed, steps=2000, rule='average', mom=0.0, lr=4e-3, size='
             for p in m.parameters(): p.requires_grad_(id(p) in keep)
         hold, train = common.slice_index(size, dv.get('heads') or None, top); up_sizes = [p.numel() for p in m.parameters() if p.requires_grad]
         W.append(dict(m=m, opt=common.optimizer(m), n=min(dv['steps'], H), hold=np.concatenate(hold), train=np.concatenate(train), up_sizes=up_sizes,
-                      err=np.zeros(sum(up_sizes), np.float32), rng=np.random.default_rng([seed, i]), B=dv.get('batch') or B))
+                      err=np.zeros(sum(up_sizes), np.float32), rng=np.random.default_rng([seed, i]), B=dv.get('batch') or B,
+                      lrx=dv.get('lrx', 1.0), bad=dv.get('bad', '')))
     for r in range(rounds):
         acc = np.zeros_like(base); weight = np.zeros_like(base); most = 0
         for w in W:
@@ -28,10 +29,21 @@ def simulate(devices, seed, steps=2000, rule='average', mom=0.0, lr=4e-3, size='
             for i in range(w['n']):
                 step = r * H + i * H // w['n']; ix = w['rng'].integers(0, len(d) - T - 1, w['B']); x, y = common.windows(d, ix, T)
                 loss = m(x, y)[1]; opt.zero_grad(set_to_none=True); loss.backward()
-                for q in opt.param_groups: q['lr'] = common.lr_at(step, steps, lr)
+                for q in opt.param_groups: q['lr'] = common.lr_at(step, steps, lr) * w['lrx']
                 torch.nn.utils.clip_grad_norm_([p for p in m.parameters() if p.requires_grad], 1.0); opt.step()
             want = common.flat(m, True) - before + w['err']; v = wire.decode(wire.encode(want, 'int8', w['up_sizes']), 'int8', w['up_sizes']); w['err'] = want - v
-            acc[w['train']] += v * w['n']; weight[w['train']] += w['n']; most = max(most, w['n']); w['v'] = v
+            if w['bad'] == 'noise': v = (w['rng'].standard_normal(len(v)) * 10 * np.linalg.norm(v) / np.sqrt(len(v))).astype(np.float32)   # broken device: random update, 10x as long
+            elif w['bad'] == 'flip': v = -4 * v   # cheating device: its real update, reversed and 4x as long
+            w['v'] = v; most = max(most, w['n'])
+        if check:   # the coordinator's check: clip each update's per-step length to 2x the median, drop any not aimed like the median update
+            L = np.median([np.linalg.norm(w['v']) / np.sqrt(w['n']) for w in W])
+            for w in W:
+                c = 2 * L * np.sqrt(w['n']) / (np.linalg.norm(w['v']) + 1e-12); w['v'] = w['v'] * min(1.0, c)
+            med = np.median(np.stack([w['v'] / w['n'] for w in W]), axis=0)   # coordinate-wise median per step: one bad device cannot move it far
+            for w in W: w['drop'] = float(w['v'] @ med) < 0.05 * np.linalg.norm(w['v']) * np.linalg.norm(med)
+        for w in W:
+            if w.get('drop'): continue
+            acc[w['train']] += w['v'] * w['n']; weight[w['train']] += w['n']
         if trace is not None and all(len(w['train']) == len(base) for w in W):   # update sizes and directions, per round
             v0 = W[0]['v']; trace.append([float(np.linalg.norm(w['v'])) for w in W] + [float(w['v'] @ v0 / (np.linalg.norm(w['v']) * np.linalg.norm(v0) + 1e-12)) for w in W[1:]])
         if rule == 'hybrid':      # the busiest devices count fully (averaged together); the rest are averaged together and added, scaled by their share of work
@@ -59,7 +71,10 @@ def score(v, size='small'):
 
 def S(n=H, heads=0, top=0, batch=0): return dict(steps=n, heads=heads, top=top, batch=batch)
 STRONG, WEAK = S(), S(12)                                  # a weak device: about a quarter of the strong one's speed (like the M31 against a laptop)
-def arm(devs, rule='add', mom=0.0, steps=2000, gain=0.0, size='small', lr=4e-3): return dict(devices=devs, rule=rule, mom=mom, steps=steps, gain=gain, size=size, lr=lr)
+def arm(devs, rule='add', mom=0.0, steps=2000, gain=0.0, size='small', lr=4e-3, check=False):
+    a = dict(devices=devs, rule=rule, mom=mom, steps=steps, gain=gain, size=size, lr=lr)
+    if check: a['check'] = True   # only stored when on, so older result files keep matching
+    return a
 SETS = {
   # how much is a weak device worth? "one, N steps" gives the curve to read off how many strong steps each setup is worth
   'many': {**{f'one, {s} steps': arm([STRONG], steps=s) for s in (2000, 2500, 3000)},
@@ -73,7 +88,7 @@ def job(a):
     name, spec, seed, out = a; f = os.path.join(out, f'{name.replace(", ", "_").replace(" ", "-").replace("/", "-of-")}-s{seed}.json')
     if os.path.exists(f): return json.load(open(f))
     torch.set_num_threads(1); t = time.time(); snaps = tuple(range(spec['steps'] // 10, spec['steps'] + 1, spec['steps'] // 10))
-    res = simulate(spec['devices'], seed, spec['steps'], spec['rule'], spec['mom'], snaps=snaps, gain=spec.get('gain', 0.0), size=spec.get('size', 'small'), lr=spec.get('lr', 4e-3))
+    res = simulate(spec['devices'], seed, spec['steps'], spec['rule'], spec['mom'], snaps=snaps, gain=spec.get('gain', 0.0), size=spec.get('size', 'small'), lr=spec.get('lr', 4e-3), check=spec.get('check', False))
     r = dict(arm=name, seed=seed, **{k: v for k, v in spec.items()}, loss={s: round(score(v, spec.get('size', 'small')), 4) for s, v in res.items()}, seconds=round(time.time() - t))
     json.dump(r, open(f, 'w')); print(f'{time.strftime("%H:%M:%S")} {name} seed {seed}: {r["loss"][spec["steps"]]} ({r["seconds"]} s)', flush=True); return r
 
@@ -103,6 +118,12 @@ SETS['mom-sweep'] = {f'strong + 4 weak, average, momentum {m}': arm([STRONG] + [
 SETS['medium-confirm'] = {'medium: one, 2000 steps, lr 2e-3': arm([STRONG], 'average', size='medium', lr=2e-3),
   **{f'medium: strong + 4 weak, {r}, lr 2e-3': arm([STRONG] + [WEAK] * 4, r, size='medium', lr=2e-3) for r in ('average', 'hybrid')},
   'medium: strong + 4 weak, average, momentum 0.7, lr 2e-3': arm([STRONG] + [WEAK] * 4, 'average', mom=0.7, size='medium', lr=2e-3)}   # does the main result hold at 4x size?
+W2, W4 = dict(WEAK, lrx=2.0), dict(WEAK, lrx=4.0)
+SETS['lr-scale'] = {'strong + 4 weak, average, weak lr x2': arm([STRONG] + [W2] * 4, 'average'),   # Basit et al. 2026 scale each group's learning rate;
+                    'strong + 4 weak, average, weak lr x4': arm([STRONG] + [W4] * 4, 'average')}   # here: longer steps on the weak devices
+BADN, BADF = dict(WEAK, bad='noise'), dict(WEAK, bad='flip')
+SETS['bad-device'] = {'strong + 4 weak, average, check': arm([STRONG] + [WEAK] * 4, 'average', check=True),   # does the check cost anything when all are honest?
+    **{f'strong + 3 weak + 1 {k}, average{c}': arm([STRONG] + [WEAK] * 3 + [b], 'average', check=bool(c)) for k, b in (('broken', BADN), ('cheat', BADF)) for c in ('', ', check')}}
 SETS['core'] = {k: v for k, v in SETS['many'].items() if 'average' not in k and k != 'two strong, add'}   # the trimmed set (Mac too slow for all)
 SETS['curve'] = {f'one, {s} steps': arm([STRONG], steps=s) for s in (1000, 1500)}   # extends the 'many' curve downwards
 
