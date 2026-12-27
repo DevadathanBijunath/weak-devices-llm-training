@@ -1,8 +1,8 @@
 # Phone trainer
 
-`phone_trainer.c` lets an Android phone join our network and train a slice of the shared model. It needs no root and no app: it runs through adb.
+`phone_trainer.c` lets an Android phone join my network and train a slice of the shared model. It needs no root and no app: it runs through adb.
 The model code (`gpt_core.h`) comes from [PhoneGPT](https://github.com/udgamlabs/phonegpt) (MIT, see `LICENSE-phonegpt`), adjusted to match nanoGPT.
-The network part, slices and 8-bit updates are ours.
+The network part, slices and 8-bit updates are mine.
 
     zig cc -target aarch64-linux-musl -mcpu=cortex_a73 -O3 -ffast-math -static -w -o phone phone_trainer.c -lpthread -lm
     adb push phone ../src/data/train.bin /data/local/tmp/ournet/

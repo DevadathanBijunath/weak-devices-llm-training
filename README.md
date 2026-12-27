@@ -9,10 +9,10 @@
 
 Training language models takes data centres full of GPUs, while billions of laptops and phones sit idle. Volunteer projects such as
 [Fishtest](https://tests.stockfishchess.org/) (for the Stockfish chess engine) and [Petals](https://github.com/bigscience-workshop/petals)
-show that ordinary computers can work on one shared model. We ask a narrower question that matters for any such network:
+show that ordinary computers can work on one shared model. I ask a narrower question that matters for any such network:
 **when a device is much slower than the others and has no GPU at all, how should it help, and does it help at all?**
 
-We built a small, open training network that runs on GPU-less laptops and an **unrooted Android phone** over home internet, and used it
+I built a small, open training network that runs on GPU-less laptops and an **unrooted Android phone** over home internet, and used it
 to measure four jobs a weak device can do: train the whole model, train a slice of it, *teach* (label data with an existing better model),
 or stay out.
 

@@ -34,7 +34,7 @@ Score = loss on the whole held-out text; lower is better. All setups use learnin
 - A stricter count: steps until the pair first matches one trainer's final score were 1,700, 1,700 and 1,500 out of 2,000 (1.2 times). This is
   harsh on the pair, because its learning rate is still high at that point.
 - **8-bit against 32-bit:** no visible loss (1.8823 against 1.8822, three seeds, old learning rate).
-- **Tuning matters:** our first comparison used learning rate 1e-3, too low for every setup. Tuning runs used seed 7 only
+- **Tuning matters:** my first comparison used learning rate 1e-3, too low for every setup. Tuning runs used seed 7 only
   (`results/2026-12-20-tune`, `-rates`). Sharing every 200 steps was not tuned separately; every-step may gain from an even higher rate.
 
 **Limits:** both trainers were on one computer, so this shows learning per step, not real time or energy. The model is small, the trainers were
