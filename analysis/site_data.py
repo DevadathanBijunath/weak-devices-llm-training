@@ -21,9 +21,10 @@ for rule in ('average', 'add', 'hybrid', 'average, momentum 0.7'):
 out['weak']['hybrid'].setdefault(1, out['weak']['add'].get(1))   # hybrid is add for one weak device
 sweep = load('mom-sweep-victus')
 out['momentum'] = {'0.0': change(many['strong + 4 weak, average']), **{k.rsplit(' ', 1)[1]: change(v) for k, v in sweep.items()}}
-for folder in ('extra-mac', 'medium-confirm'):
-    for k, v in load(folder).items():
-        base = load(folder).get('medium: one, 2000 steps, lr 2e-3', {}) if k.startswith('medium') else alone
-        if not k.startswith('medium: one'): out['extra'][k] = change(v, base)
+for folder in ('extra-victus', 'medium-confirm-victus'):   # compared with baselines run on the same laptop
+    got = load(folder)
+    for k, v in got.items():
+        base = got.get('medium: one, 2000 steps, lr 2e-3', {}) if k.startswith('medium') else got.get('one, 2000 steps', {})
+        if k not in ('one, 2000 steps', 'medium: one, 2000 steps, lr 2e-3'): out['extra'][k] = change(v, base)
 json.dump(out, open(os.path.join(HERE, '..', 'docs', 'data.json'), 'w'), indent=1)
 print(json.dumps(out)[:600])

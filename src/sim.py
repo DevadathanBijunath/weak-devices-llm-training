@@ -121,6 +121,7 @@ SETS['medium-confirm'] = {'medium: one, 2000 steps, lr 2e-3': arm([STRONG], 'ave
 W2, W4 = dict(WEAK, lrx=2.0), dict(WEAK, lrx=4.0)
 SETS['lr-scale'] = {'strong + 4 weak, average, weak lr x2': arm([STRONG] + [W2] * 4, 'average'),   # Basit et al. 2026 scale each group's learning rate;
                     'strong + 4 weak, average, weak lr x4': arm([STRONG] + [W4] * 4, 'average')}   # here: longer steps on the weak devices
+SETS['base'] = {'one, 2000 steps': SETS['many']['one, 2000 steps'], 'strong + 4 weak, average': SETS['many']['strong + 4 weak, average']}   # same-machine baselines
 BADN, BADF = dict(WEAK, bad='noise'), dict(WEAK, bad='flip')
 SETS['bad-device'] = {'strong + 4 weak, average, check': arm([STRONG] + [WEAK] * 4, 'average', check=True),   # does the check cost anything when all are honest?
     **{f'strong + 3 weak + 1 {k}, average{c}': arm([STRONG] + [WEAK] * 3 + [b], 'average', check=bool(c)) for k, b in (('broken', BADN), ('cheat', BADF)) for c in ('', ', check')}}
